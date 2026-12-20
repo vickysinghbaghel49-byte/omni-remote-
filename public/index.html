@@ -2,21 +2,256 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<title>Omni Remote</title>
+<meta name="claude:search" content="Universal remote control app prototype for phones. Scan for nearby TVs, air conditioners, speakers and lights, pair them, save them and reconnect automatically. Each task has its own page: TV remote, climate, audio, lighting, air mouse with motion pointer, and keyboard. Also called smart remote or all-in-one remote. Light and dark themes. Devices and commands are simulated.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>My App</title>
 <style>
-  html,body{height:100%;margin:0}
-  body{display:flex;align-items:center;justify-content:center;background:#0f1115;color:#e8e8ea;
-       font:16px/1.5 system-ui,sans-serif;padding:24px;box-sizing:border-box;text-align:center}
-  main{max-width:30rem}
-  h1{font-size:1.4rem;margin:0 0 .5rem}
-  p{margin:0;opacity:.75}
+:root{--bg:#eef0f5;--sf:#fff;--sf2:#e4e8f1;--tx:#12151f;--mu:#667089;--ac:#2f5bff;--ai:#fff;--ok:#10a05a;--er:#e5484d;--ln:#d9deea;--sh:0 1px 2px rgba(18,21,31,.07);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1220;--sf:#161d31;--sf2:#212a44;--tx:#edf0fa;--mu:#8f9ab8;--ac:#7d9bff;--ai:#0d1220;--ok:#38d386;--er:#ff6b70;--ln:#263050;--sh:none;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1220;--sf:#161d31;--sf2:#212a44;--tx:#edf0fa;--mu:#8f9ab8;--ac:#7d9bff;--ai:#0d1220;--ok:#38d386;--er:#ff6b70;--ln:#263050;--sh:none;color-scheme:dark}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;justify-content:center;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+#app{width:100%;max-width:480px;height:100%;display:flex;flex-direction:column}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px 8px}
+h1{font-size:20px;margin:0;font-weight:800;letter-spacing:-.02em}
+h2{margin:6px 0;font-size:18px}
+h3{margin:14px 2px 8px;font-size:13px;font-weight:700;color:var(--mu)}
+.card h3{margin:0 0 10px}
+.chip{display:flex;align-items:center;gap:7px;background:var(--sf);border:1px solid var(--ln);color:var(--tx);border-radius:999px;padding:7px 12px;font:600 13px inherit;max-width:60%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--mu);flex:none}.dot.ok{background:var(--ok)}
+main{flex:1;min-height:0;overflow-y:auto;padding:4px 16px 16px}
+.page{display:none}.page.on{display:block}
+nav{display:flex;background:var(--sf);border-top:1px solid var(--ln)}
+nav button{flex:1;background:none;border:0;color:var(--mu);padding:8px 0 9px;font:600 11px inherit;cursor:pointer}
+nav button.on{color:var(--ac)}nav .i{display:block;font-size:21px;line-height:1.2}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:20px;padding:14px;margin-bottom:12px;box-shadow:var(--sh)}
+.b{background:var(--sf2);color:var(--tx);border:0;border-radius:14px;min-height:48px;padding:0 12px;font:600 15px inherit;cursor:pointer;transition:transform .08s}
+.b:active{transform:scale(.93)}.b:disabled{opacity:.55}
+.b:focus-visible,.chip:focus-visible,nav button:focus-visible,input:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.pri{background:var(--ac);color:var(--ai)}
+.sm{min-height:38px;padding:0 14px;font-size:14px}
+.row{display:flex;gap:10px;margin-top:10px}.row:first-child{margin-top:0}.row>*{flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.b.ch{border-radius:999px;min-height:40px;padding:0 15px;font-size:14px}.b.ch.on{background:var(--ac);color:var(--ai)}
+.mu{color:var(--mu)}.sm2{font-size:12px;margin:10px 0 0}
+.dv{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--ln)}.dv:first-child{border-top:0;padding-top:0}.dv:last-child{padding-bottom:0}
+.mt{flex:1;min-width:0}.mt b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mt small{color:var(--mu);font-size:12px}
+.ic{width:42px;height:42px;border-radius:13px;background:var(--sf2);display:grid;place-items:center;font-size:21px;flex:none}
+.x{flex:none;padding:0 12px}
+.sg{display:flex;align-items:flex-end;gap:2px;height:18px;flex:none}.sg i{width:4px;border-radius:1px;background:var(--ln)}.sg i.on{background:var(--ac)}
+.hd{display:flex;align-items:center;gap:10px}.hd .b{flex:none;min-width:84px}
+.rd{width:128px;height:128px;margin:2px auto 14px;border-radius:50%;display:grid;place-items:center;font-size:38px;background:var(--sf2);position:relative}
+.rd::before,.rd::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--ac);opacity:0}
+.rd.scan::before{animation:rp 1.6s ease-out infinite}.rd.scan::after{animation:rp 1.6s ease-out .8s infinite}
+@keyframes rp{from{transform:scale(.7);opacity:.8}to{transform:scale(1.7);opacity:0}}
+.empty{text-align:center;padding:28px 16px}.empty .big{font-size:42px}
+.note{background:var(--sf2);border-radius:14px;padding:10px 12px;margin-bottom:12px;font-size:12px;color:var(--mu)}
+.tvr{display:grid;grid-template-columns:64px 1fr 64px;gap:8px;align-items:center}
+.stp{display:flex;flex-direction:column;gap:8px;text-align:center}.stp .b{min-height:66px;font-size:22px}.stp small{color:var(--mu);font-weight:700;font-size:11px}
+.dp{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.dp .b{aspect-ratio:1;min-height:0;padding:0;font-size:18px}.dp .pri{border-radius:50%}
+.tmp{font-size:68px;font-weight:800;text-align:center;letter-spacing:-.04em;font-variant-numeric:tabular-nums;line-height:1.1}
+.tmp small{display:block;font-size:13px;font-weight:600;color:var(--mu);letter-spacing:0}
+.sl{display:flex;align-items:center;gap:12px}.sl .val{width:44px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+input[type=range]{flex:1;accent-color:var(--ac);height:34px;min-width:0}
+.sw{width:44px;height:44px;border-radius:50%;border:3px solid var(--sf);box-shadow:0 0 0 1px var(--ln);padding:0;flex:none;min-height:0}
+.sw.on{box-shadow:0 0 0 3px var(--ac)}
+.scr{position:relative;aspect-ratio:16/9;border-radius:12px;background:var(--sf2);overflow:hidden;display:grid;place-items:center;color:var(--mu);font-size:13px}
+#cur{position:absolute;left:50%;top:50%;width:16px;height:16px;border-radius:50%;background:var(--ac);border:2px solid var(--ai);transform:translate(-50%,-50%)}
+#cur.pop{animation:pp .3s}@keyframes pp{50%{transform:translate(-50%,-50%) scale(1.9)}}
+.pad{height:210px;border-radius:20px;background:var(--sf);border:2px dashed var(--ln);display:grid;place-items:center;color:var(--mu);touch-action:none;margin-bottom:10px;text-align:center;padding:0 20px}
+.kb{display:block;aspect-ratio:auto;min-height:96px;padding:14px;color:var(--tx);font-size:18px;word-break:break-all}
+#kt:empty::before{content:"Text you type appears here";color:var(--mu)}
+.caret{display:inline-block;width:2px;height:1.1em;background:var(--ac);vertical-align:-.15em;margin-left:1px;animation:bl 1s steps(1) infinite}@keyframes bl{50%{opacity:0}}
+input[type=text]{width:100%;box-sizing:border-box;min-height:50px;border-radius:14px;border:1px solid var(--ln);background:var(--sf);color:var(--tx);padding:0 14px;font:16px inherit;margin-bottom:10px;-webkit-user-select:text;user-select:text}
+#toast{position:fixed;left:50%;bottom:calc(78px + env(safe-area-inset-bottom,0px));transform:translate(-50%,8px);background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:999px;font-weight:600;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:88%;text-align:center;z-index:5}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<div id="app">
+<header><h1>Omni Remote</h1><button class="chip" id="chip"></button></header>
 <main>
-  <h1>My App</h1>
-  <p>Replace this page with your own website files in the <b>public</b> folder, or fill in the <b>url</b> field when you run the build.</p>
+<section class="page on" id="p-devices">
+  <div class="card" style="text-align:center">
+    <div class="rd" id="rd">📡</div>
+    <button class="b pri" id="scanbtn" style="width:100%">Scan for devices</button>
+    <div class="chips" style="justify-content:center;margin-top:12px"><button class="b ch" id="auto"></button></div>
+    <p class="mu sm2" id="scnote">Looks for TVs, ACs, speakers and lights over Wi-Fi, Bluetooth and IR. Demo mode: devices and commands are simulated.</p>
+  </div>
+  <div id="foundw"><h3>Nearby</h3><div class="card" id="found"></div></div>
+  <h3>Saved devices</h3><div class="card" id="saved"></div>
+</section>
+<section class="page" id="p-remote"><div id="remote"></div></section>
+<section class="page" id="p-air">
+  <div class="card"><div class="scr"><span>Remote screen</span><i id="cur"></i></div></div>
+  <div class="pad" id="pad">Drag to move the pointer. Tap to click.</div>
+  <div class="row"><button class="b" data-air="lc">Left click</button><button class="b" data-air="rc">Right click</button></div>
+  <div class="row"><button class="b" data-air="su">▲ Scroll</button><button class="b" data-air="sd">▼ Scroll</button></div>
+  <div class="row"><button class="b" id="mbtn">🧭 Motion off</button></div>
+  <p class="mu sm2">Motion mode turns your phone into an air mouse. Tilt to steer the pointer.</p>
+</section>
+<section class="page" id="p-keys">
+  <div class="card"><div class="scr kb"><span id="kt"></span><u class="caret"></u></div></div>
+  <input type="text" id="ki" placeholder="Type to send" autocomplete="off" autocapitalize="none" enterkeyhint="send" aria-label="Text to send">
+  <div class="row"><button class="b" data-k="sp">Space</button><button class="b" data-k="bs">⌫ Delete</button><button class="b pri" data-k="en">Enter</button></div>
+  <div class="row"><button class="b" data-k="esc">Esc</button><button class="b" data-k="tab">Tab</button><button class="b" data-k="clr">Clear</button></div>
+  <p class="mu sm2" id="kst"></p>
+</section>
 </main>
+<nav>
+  <button class="on" data-p="devices"><span class="i">📡</span>Devices</button>
+  <button data-p="remote"><span class="i">🎛️</span>Remote</button>
+  <button data-p="air"><span class="i">🖱️</span>Air mouse</button>
+  <button data-p="keys"><span class="i">⌨️</span>Keyboard</button>
+</nav>
+<div id="toast" role="status"></div>
+</div>
+<script>
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const IC={tv:'📺',ac:'❄️',audio:'🔊',light:'💡'},TL={tv:'TV & streaming',ac:'Air conditioner',audio:'Speaker',light:'Smart light'};
+const DB=[
+{id:'sam',n:'Samsung Smart TV',t:'tv',p:'Wi-Fi',r:-42},{id:'lg',n:'LG webOS TV',t:'tv',p:'Wi-Fi',r:-55},
+{id:'sony',n:'Sony Bravia',t:'tv',p:'IR + Wi-Fi',r:-61},{id:'atv',n:'Apple TV 4K',t:'tv',p:'Bluetooth',r:-48},
+{id:'dai',n:'Daikin Split AC',t:'ac',p:'IR',r:-50},{id:'vol',n:'Voltas Inverter AC',t:'ac',p:'IR',r:-66},
+{id:'son',n:'Sonos Beam',t:'audio',p:'Wi-Fi',r:-45},{id:'jbl',n:'JBL Bar 500',t:'audio',p:'Bluetooth',r:-58},
+{id:'hue',n:'Philips Hue Strip',t:'light',p:'Zigbee',r:-52}];
+let S={saved:[],conn:null,auto:true,st:{}};
+try{Object.assign(S,JSON.parse(localStorage.getItem('omni1')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('omni1',JSON.stringify(S))}catch(e){}};
+const buzz=()=>{try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}};
+const dev=id=>S.saved.find(d=>d.id===id),cur=()=>dev(S.conn);
+const stt=()=>S.st[S.conn]||(S.st[S.conn]={pwr:1,vol:20,mute:0,temp:24,mode:'Cool',fan:'Auto',swing:0,eco:0,timer:'Off',bri:70,col:'#ffb347',scene:'Warm',eq:'Flat',play:1,src:'HDMI 1'});
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1500)}
+function go(p){$$('.page').forEach(e=>e.classList.toggle('on',e.id==='p-'+p));$$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));if(p==='remote')renderRemote();$('main').scrollTop=0}
+$$('nav button').forEach(b=>b.onclick=()=>go(b.dataset.p));
+function chip(){const d=cur(),c=$('#chip');c.innerHTML=d?`<i class="dot ok"></i>${d.n}`:'<i class="dot"></i>Not connected';c.onclick=()=>go(d?'remote':'devices');kst()}
+
+/* devices */
+let found=[],scanning=false,busy=null;
+const bars=r=>{const n=r>-50?4:r>-58?3:r>-65?2:1;return `<span class="sg" aria-label="Signal ${n} of 4">${[1,2,3,4].map(i=>`<i class="${i<=n?'on':''}" style="height:${4+i*3}px"></i>`).join('')}</span>`};
+function row(d,sv){const on=S.conn===d.id,w=busy===d.id,isS=!!dev(d.id);
+ const btn=sv?`<button class="b sm ${on?'':'pri'}" data-a="${on?'open':'conn'}" data-id="${d.id}" ${w?'disabled':''}>${w?'Connecting…':on?'Open':'Connect'}</button><button class="b sm x" data-a="del" data-id="${d.id}" aria-label="Remove ${d.n}">✕</button>`
+ :`<button class="b sm pri" data-a="pair" data-id="${d.id}" ${w?'disabled':''}>${w?'Pairing…':isS?'Connect':'Pair & save'}</button>`;
+ return `<div class="dv"><span class="ic">${IC[d.t]}</span><div class="mt"><b>${d.n}</b><small>${TL[d.t]} · ${d.p}${on?' · <span style="color:var(--ok)">Connected</span>':''}</small></div>${bars(d.r)}${btn}</div>`}
+function renderDevices(){
+ $('#scanbtn').textContent=scanning?'Scanning…':found.length?'Scan again':'Scan for devices';$('#scanbtn').disabled=scanning;
+ $('#rd').classList.toggle('scan',scanning);
+ $('#auto').textContent='⚡ Auto-connect: '+(S.auto?'On':'Off');$('#auto').classList.toggle('on',S.auto);$('#auto').setAttribute('aria-pressed',S.auto);
+ const nb=found.filter(d=>d.id!==S.conn);
+ $('#foundw').style.display=nb.length||scanning?'':'none';
+ $('#found').innerHTML=nb.length?nb.map(d=>row(d,0)).join(''):'<p class="mu" style="margin:0">Listening for devices…</p>';
+ $('#saved').innerHTML=S.saved.length?S.saved.map(d=>row(d,1)).join(''):'<p class="mu" style="margin:0">Nothing saved yet. Scan, then tap Pair & save.</p>'}
+function connect(id){if(busy)return;const d=DB.find(x=>x.id===id)||dev(id);if(!d)return;busy=id;renderDevices();
+ setTimeout(()=>{if(!dev(id))S.saved.push({...d});S.conn=id;busy=null;found=found.filter(x=>x.id!==id);save();chip();renderDevices();toast('Connected to '+d.n);buzz();if($('#p-devices').classList.contains('on'))go('remote')},900)}
+function scan(){if(scanning)return;scanning=true;found=[];renderDevices();
+ const pool=DB.filter(d=>dev(d.id)||Math.random()>.3).sort(()=>Math.random()-.5);
+ pool.forEach((d,i)=>setTimeout(()=>{found.push({...d,r:d.r+Math.round(Math.random()*6-3)});found.sort((a,b)=>b.r-a.r);renderDevices()},350+i*300));
+ setTimeout(()=>{scanning=false;renderDevices();{const n=found.filter(d=>d.id!==S.conn).length;toast(n?n+(n>1?' devices found':' device found'):'No new devices found')}
+  if(S.auto&&!S.conn){const s=found.find(d=>dev(d.id));if(s)connect(s.id)}},350+pool.length*300+250)}
+$('#scanbtn').onclick=scan;
+$('#auto').onclick=()=>{S.auto=!S.auto;save();renderDevices()};
+$('#p-devices').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const{a,id}=b.dataset;
+ if(a==='pair'||a==='conn')connect(id);else if(a==='open')go('remote');
+ else if(a==='del'){S.saved=S.saved.filter(d=>d.id!==id);delete S.st[id];if(S.conn===id)S.conn=null;save();chip();renderDevices();toast('Device removed')}});
+
+/* real IR (Android app only; starter NEC codes, verify on your own TV) */
+const IR=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.IrBlaster;let irOk=false;
+if(IR)IR.hasIr().then(r=>{irOk=!!r.has;if(irOk)$('#scnote').textContent='Scanning is simulated for now. Samsung and LG TVs get real IR signals from this phone.';renderRemote()}).catch(()=>{});
+const NEC={
+sam:{h:[4500,4500],c:{pwr:0xE0E040BF,'vol+':0xE0E0E01F,'vol-':0xE0E0D02F,mute:0xE0E0F00F,'ch+':0xE0E048B7,'ch-':0xE0E008F7,up:0xE0E006F9,down:0xE0E08679,left:0xE0E0A659,right:0xE0E046B9,ok:0xE0E016E9,back:0xE0E01AE5,home:0xE0E09E61,src:0xE0E0807F,play:0xE0E0E21D,pause:0xE0E052AD,rew:0xE0E0A25D,ff:0xE0E012ED}},
+lg:{h:[9000,4500],c:{pwr:0x20DF10EF,'vol+':0x20DF40BF,'vol-':0x20DFC03F,mute:0x20DF906F,'ch+':0x20DF00FF,'ch-':0x20DF807F,up:0x20DF02FD,down:0x20DF827D,left:0x20DFE01F,right:0x20DF609F,ok:0x20DF22DD,back:0x20DF14EB,home:0x20DF3EC1,src:0x20DFD02F,play:0x20DF0DF2,pause:0x20DF5DA2,rew:0x20DFF10E,ff:0x20DF718E}}};
+function irSend(id,k){const b=NEC[id],c=b&&b.c[k];if(!irOk||c==null)return false;
+ const p=[...b.h];for(let i=31;i>=0;i--)p.push(560,(c>>>i)&1?1690:560);p.push(560);
+ IR.send({freq:38000,pattern:p}).catch(()=>toast('IR send failed'));return true}
+/* remote pages, one per task */
+const LBL={'vol+':'Volume up','vol-':'Volume down','ch+':'Channel up','ch-':'Channel down',up:'Up',down:'Down',left:'Left',right:'Right',ok:'OK',back:'Back',home:'Home',rew:'Rewind',ff:'Fast forward',play:'Play or pause',prev:'Previous',next:'Next'};
+const B=(c,l,cls='')=>`<button class="b ${cls}" data-c="${c}"${LBL[c]?` aria-label="${LBL[c]}"`:''}${cls.includes('ch')?` aria-pressed="${cls.includes('on')}"`:''}>${l}</button>`;
+const CH=(k,list,v)=>`<div class="chips">${list.map(o=>B(k+':'+o,o,'ch'+(o===v?' on':''))).join('')}</div>`;
+const UI={
+tv:s=>`<div class="card"><div class="tvr"><div class="stp">${B('vol+','＋')}<small>VOL ${s.vol}</small>${B('vol-','－')}</div>
+<div class="dp"><i></i>${B('up','▲')}<i></i>${B('left','◀')}${B('ok','OK','pri')}${B('right','▶')}<i></i>${B('down','▼')}<i></i></div>
+<div class="stp">${B('ch+','＋')}<small>CH</small>${B('ch-','－')}</div></div>
+<div class="row" style="margin-top:12px">${B('back','↩ Back')}${B('home','⌂ Home')}${B('mute',s.mute?'🔇 Muted':'🔈 Mute')}</div></div>
+<div class="card"><h3>Playback</h3><div class="row">${B('rew','⏪')}${B('play',s.play?'⏸':'▶')}${B('ff','⏩')}</div></div>
+<div class="card"><h3>Apps</h3>${CH('app',['Netflix','YouTube','Prime Video','Disney+'],'')}<h3 style="margin-top:14px">Input</h3>${CH('src',['HDMI 1','HDMI 2','USB','TV'],s.src)}</div>`,
+ac:s=>`<div class="card"><div class="tmp">${s.temp}°<small>${s.mode} · Fan ${s.fan}${s.eco?' · Eco':''}${s.timer!=='Off'?' · Off in '+s.timer:''}</small></div>
+<div class="row" style="margin-top:12px">${B('temp-','－ Cooler')}${B('temp+','＋ Warmer')}</div></div>
+<div class="card"><h3>Mode</h3>${CH('mode',['Cool','Heat','Dry','Fan','Auto'],s.mode)}<h3 style="margin-top:14px">Fan speed</h3>${CH('fan',['Auto','Low','Med','High'],s.fan)}</div>
+<div class="card"><h3>Extras</h3><div class="row">${B('swing','↕ Swing '+(s.swing?'on':'off'),s.swing?'pri':'')}${B('eco','🍃 Eco '+(s.eco?'on':'off'),s.eco?'pri':'')}</div><h3 style="margin-top:14px">Sleep timer</h3>${CH('timer',['Off','1h','2h','4h'],s.timer)}</div>`,
+audio:s=>`<div class="card" style="text-align:center"><div class="ic" style="margin:0 auto 8px;width:64px;height:64px;font-size:30px">🎵</div><b>Evening Chill</b><div class="mu">Now playing</div>
+<div class="row" style="margin-top:14px">${B('prev','⏮')}${B('play',s.play?'⏸ Pause':'▶ Play','pri')}${B('next','⏭')}</div></div>
+<div class="card"><h3>Volume</h3><label class="sl"><input type="range" min="0" max="100" value="${s.vol}" data-s="vol" aria-label="Volume"><span class="val">${s.vol}</span></label><div class="row">${B('mute',s.mute?'🔇 Muted':'🔈 Mute')}</div></div>
+<div class="card"><h3>Sound</h3>${CH('eq',['Flat','Bass','Movie','Voice'],s.eq)}</div>`,
+light:s=>`<div class="card"><h3>Brightness</h3><label class="sl"><input type="range" min="1" max="100" value="${s.bri}" data-s="bri" aria-label="Brightness"><span class="val">${s.bri}</span></label></div>
+<div class="card"><h3>Colour</h3><div class="chips">${['#ffb347','#fff3d6','#ff5c8a','#6c7bff','#3ddc97','#4cc9f0'].map(c=>`<button class="b sw ${c===s.col?'on':''}" style="background:${c}" data-c="col:${c}" aria-label="Colour ${c}"></button>`).join('')}</div></div>
+<div class="card"><h3>Scenes</h3>${CH('scene',['Warm','Focus','Party','Sleep'],s.scene)}</div>`};
+function renderRemote(){const d=cur(),el=$('#remote');
+ if(!d){el.innerHTML='<div class="card empty"><div class="big">📡</div><h2>No device connected</h2><p class="mu">Scan for nearby devices or reconnect one you saved.</p><button class="b pri" data-go="devices">Find a device</button></div>';return}
+ const s=stt();
+ el.innerHTML='<div class="note">'+(irOk&&NEC[d.id]?'ⓘ Sending real IR signals from this phone. Point it at the device.':'ⓘ Demo mode: buttons are simulated. Nothing is sent to your real device.')+'</div>'+`<div class="card hd"><span class="ic">${IC[d.t]}</span><div class="mt"><b>${d.n}</b><small>${TL[d.t]} · ${d.p}</small></div>${B('pwr','⏻ '+(s.pwr?'On':'Off'),s.pwr?'pri':'')}</div>`+UI[d.t](s)+'<button class="b" data-disc="1" style="width:100%">Disconnect</button>'}
+function cmd(c){const d=cur();if(!d){toast('Connect a device first');return}
+ const s=stt(),[k,v]=c.split(/:(.*)/);if(!s.pwr&&k!=='pwr'){toast('Device is off. Tap the power button.');return}
+ let m=c;
+ switch(k){
+ case'pwr':s.pwr=+!s.pwr;m=s.pwr?'Power on':'Power off';break;
+ case'vol+':s.vol=Math.min(100,s.vol+3);s.mute=0;m='Volume '+s.vol;break;
+ case'vol-':s.vol=Math.max(0,s.vol-3);m='Volume '+s.vol;break;
+ case'mute':s.mute=+!s.mute;m=s.mute?'Muted':'Unmuted';break;
+ case'play':s.play=+!s.play;m=s.play?'Play':'Pause';break;
+ case'temp+':s.temp=Math.min(30,s.temp+1);m=s.temp+'°C';break;
+ case'temp-':s.temp=Math.max(16,s.temp-1);m=s.temp+'°C';break;
+ case'swing':case'eco':s[k]=+!s[k];m=k+(s[k]?' on':' off');break;
+ case'mode':case'fan':case'eq':case'scene':case'timer':case'src':s[k]=v;m=v;break;
+ case'col':s.col=v;m='Colour set';break;
+ case'app':m='Opening '+v;break;
+ default:m=LBL[k]||k}
+ const real=irSend(d.id,k==='play'?(s.play?'play':'pause'):k);save();buzz();toast(real?m+' · IR sent':m+' → '+d.n);const a=document.activeElement,f=a&&a.dataset&&a.dataset.c;renderRemote();if(f){const n=$('#remote [data-c="'+f+'"]');if(n)n.focus()}}
+document.addEventListener('input',e=>{const r=e.target.closest('[data-s]');if(r){stt()[r.dataset.s]=+r.value;r.parentElement.querySelector('.val').textContent=r.value}});
+document.addEventListener('change',e=>{const r=e.target.closest('[data-s]');if(r){save();toast((r.dataset.s==='bri'?'Brightness ':'Volume ')+r.value+' → '+cur().n)}});
+function send(m){const d=cur();if(!d){toast('Connect a device first');return false}if(!stt().pwr){toast('Device is off. Turn it on in Remote.');return false}toast(m+' → '+d.n);buzz();return true}
+
+/* air mouse */
+const pos={x:.5,y:.5};
+function mv(dx,dy){pos.x=Math.max(0,Math.min(1,pos.x+dx));pos.y=Math.max(0,Math.min(1,pos.y+dy));const c=$('#cur');c.style.left=pos.x*100+'%';c.style.top=pos.y*100+'%'}
+const AIR={lc:'Left click',rc:'Right click',su:'Scroll up',sd:'Scroll down'};
+function air(a){if(send(AIR[a])){const c=$('#cur');c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop')}}
+const pad=$('#pad');let lp=null,moved=0,t0=0;
+pad.onpointerdown=e=>{try{pad.setPointerCapture(e.pointerId)}catch(x){}lp=[e.clientX,e.clientY];moved=0;t0=Date.now()};
+pad.onpointermove=e=>{if(!lp)return;const dx=e.clientX-lp[0],dy=e.clientY-lp[1];lp=[e.clientX,e.clientY];moved+=Math.abs(dx)+Math.abs(dy);mv(dx/(pad.clientWidth||300)*1.6,dy/(pad.clientHeight||200)*1.6)};
+pad.onpointerup=pad.onpointercancel=()=>{if(lp&&moved<6&&Date.now()-t0<300)air('lc');lp=null};
+let motion=false,got=0;const cl=(v,a)=>Math.max(-a,Math.min(a,v));
+function tilt(e){if(e.gamma==null)return;got=1;let x=cl(e.gamma,30)/30,y=cl((e.beta||45)-45,30)/30;if(Math.abs(x)<.1)x=0;if(Math.abs(y)<.1)y=0;mv(x*.012,y*.012)}
+$('#mbtn').onclick=async()=>{const b=$('#mbtn');
+ if(motion){motion=false;removeEventListener('deviceorientation',tilt);b.classList.remove('pri');b.textContent='🧭 Motion off';return}
+ try{if(typeof DeviceOrientationEvent==='undefined')throw 0;
+  if(typeof DeviceOrientationEvent.requestPermission==='function'&&(await DeviceOrientationEvent.requestPermission())!=='granted')throw 0;
+  addEventListener('deviceorientation',tilt);motion=true;got=0;b.classList.add('pri');b.textContent='🧭 Motion on';toast('Tilt your phone to steer');
+  setTimeout(()=>{if(motion&&!got)toast('No motion data. Try on a phone.')},1500)}
+ catch(x){toast('Motion sensor unavailable here')}};
+
+/* keyboard */
+const ki=$('#ki'),kt=$('#kt');
+function kst(){kt.textContent=ki.value;const d=cur();$('#kst').textContent=d?'Typing live to '+d.n:'Not connected. Text stays on this screen.'}
+ki.oninput=kst;
+const KS={sp:()=>{ki.value+=' ';kst()},bs:()=>{ki.value=ki.value.slice(0,-1);kst()},clr:()=>{ki.value='';kst()},
+ en:()=>{if(send('Enter'+(ki.value?': '+ki.value.slice(0,18):''))){ki.value='';kst()}},esc:()=>send('Esc'),tab:()=>send('Tab')};
+ki.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();KS.en()}};
+
+document.addEventListener('click',e=>{
+ let t=e.target.closest('[data-go]');if(t)return go(t.dataset.go);
+ if(t=e.target.closest('[data-c]'))return cmd(t.dataset.c);
+ if(e.target.closest('[data-disc]'))return disconnect();
+ if(t=e.target.closest('[data-air]'))return air(t.dataset.air);
+ if(t=e.target.closest('[data-k]'))KS[t.dataset.k]()});
+
+if(!Array.isArray(S.saved))S.saved=[];if(!S.st||typeof S.st!=='object')S.st={};
+function disconnect(){const n=cur()&&cur().n;S.conn=null;save();chip();renderDevices();renderRemote();toast('Disconnected from '+n);go('devices')}
+const KM={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',Enter:'ok',Escape:'back',Backspace:'back'};
+document.addEventListener('keydown',e=>{if(!KM[e.key]||e.target.tagName==='INPUT'||(e.key==='Enter'&&e.target.tagName==='BUTTON')||!$('#p-remote').classList.contains('on')||!cur()||cur().t!=='tv')return;e.preventDefault();cmd(KM[e.key])});
+if(S.conn&&!dev(S.conn))S.conn=null;
+chip();renderDevices();renderRemote();
+if(S.conn){const d=cur();setTimeout(()=>toast('Reconnected to '+d.n),500)}
+</script>
 </body>
 </html>
